@@ -74,7 +74,10 @@ def train(args, hmm, lexicon):
     labels = training_labels(args.unit, lexicon)
     utterances = [(data, labels[utt.split("/")[0] if args.unit == "word" else utt]) for utt, _, data in rows]
     if args.model:
+        expected = hmm.phones, hmm.num_states, hmm.num_dims
         hmm.load_hmm(args.model)
+        if (hmm.phones, hmm.num_states, hmm.num_dims) != expected:
+            raise ValueError("Initial model differs from the requested vocabulary or topology")
         if hmm.num_mixture > args.mixtures:
             raise ValueError("Initial model contains more mixtures than requested")
         start_mixture = hmm.num_mixture * 2
@@ -134,8 +137,8 @@ def main():
     parser.add_argument("--public", action="store_true")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    if not (args.train_scp or args.model) or not (args.validation or args.public):
-        parser.error("Specify training data or a model and at least one evaluation set")
+    if not args.train_scp and not (args.model and (args.validation or args.public)):
+        parser.error("Specify training data, or specify a model and evaluation set")
     if args.states < 2 or args.iterations < 1:
         parser.error("States and iterations must be positive")
     args.output.mkdir(parents=True, exist_ok=False)
