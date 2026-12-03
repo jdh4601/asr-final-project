@@ -6,6 +6,8 @@
 
 **[현재 진행 상황과 다음 작업 보기](PROGRESS.md)**
 
+[전체 실험 성능 요약](experiments/summary.md)
+
 ## 프로젝트 구성
 
 ```text
