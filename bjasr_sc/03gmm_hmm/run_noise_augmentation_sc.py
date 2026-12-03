@@ -48,10 +48,18 @@ def mix_at_snr(clean, noise, snr_db):
 
 
 def noise_clip(waveform, size, rng):
-    start = int(rng.integers(max(1, len(waveform) - size + 1)))
-    if len(waveform) >= size:
-        return waveform[start:start + size], start
-    return np.resize(waveform, size), start
+    if len(waveform) < size:
+        return np.resize(waveform, size), 0
+    last_start = len(waveform) - size
+    for _ in range(32):
+        start = int(rng.integers(last_start + 1))
+        clip = waveform[start:start + size]
+        if np.std(clip) >= 1.0:
+            return clip, start
+    # Sparse recordings can have long silent regions between events.
+    starts = sorted(set(range(0, last_start + 1, max(1, size // 2))) | {last_start})
+    start = max(starts, key=lambda offset: np.std(waveform[offset:offset + size]))
+    return waveform[start:start + size], start
 
 
 def prepare_train(original, steps, output, options, labels_path):
@@ -67,8 +75,9 @@ def prepare_train(original, steps, output, options, labels_path):
     sys.path.insert(0, str(FEATURE_DIR))
     extractor = importlib.import_module("01_compute_mfcc_kr_sc").FeatureExtractor()
     sources = [(path, read_wave(path)) for path in options.noise_wav]
-    if any(len(waveform) == 0 for _, waveform in sources):
-        raise ValueError("Noise WAV files must contain samples")
+    for path, waveform in sources:
+        if len(waveform) == 0 or np.std(waveform) == 0:
+            raise ValueError(f"Noise WAV file has no varying signal: {path}")
     original_labels = labels.copy()
     extra = []
     with (output / "augmentation.tsv").open("w", newline="") as handle:
