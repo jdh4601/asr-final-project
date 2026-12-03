@@ -39,3 +39,6 @@ __MACOSX/
 .idea/
 .vscode/
 .zed/
+
+# Local Hancom report
+/report/scwar-results.hwp

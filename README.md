@@ -2,7 +2,7 @@
 
 잡음 환경의 영어 키워드 35개를 인식하는 GMM-HMM 프로젝트입니다. PNCC 특징과 ESC-50 잡음 증강을 적용한 최종 결합은 공개 테스트에서 **422/525개(80.38%)**를 맞혔습니다.
 
-[최종 보고서 확인하기](report/scwar-results.md) · [한글 파일](report/scwar-results.hwp) · [실험 요약](experiments/summary.md) · [진행표](PROGRESS.md)
+[최종 보고서 확인하기](report/scwar-results.md) · [실험 요약](experiments/summary.md) · [진행표](PROGRESS.md)
 
 ## 프로젝트 구성
 
@@ -13,7 +13,7 @@ bjasr_sc/                  영어 35단어 인식
 └── 03gmm_hmm/            PNCC 특징, GMM-HMM 학습·인식·평가
 bjasr_pbw20/               한국어 20단어 실습 자료
 experiments/               실험 설정, 측정값, 재현 명령
-report/                    최종 Markdown·한글 보고서, 그림, 검수 기록
+report/                    최종 Markdown 보고서, 그림, 검수 기록
 presentation/              중간 발표 PDF
 ```
 
